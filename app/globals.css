@@ -1,0 +1,376 @@
+:root {
+  color-scheme: light dark;
+  --bg: #fcfcfc;
+  --fg: #1a1a1a;
+  --muted: #6a6a6a;
+  --faint: #939393;
+  --border: #e3e3e3;
+  --code-bg: #f1f1f1;
+  --code-border: #e3e3e3;
+  --accent: #111111;
+  --accent-soft: #9a9a9a;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Helvetica, Arial,
+    sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121212;
+    --fg: #e3e3e3;
+    --muted: #949494;
+    --faint: #6a6a6a;
+    --border: #262626;
+    --code-bg: #1a1a1a;
+    --code-border: #2a2a2a;
+    --accent: #ffffff;
+    --accent-soft: #7a7a7a;
+  }
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  background: var(--bg);
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(5rem + env(safe-area-inset-top));
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--sans);
+  font-size: 15.5px;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px solid var(--accent-soft);
+  transition: border-color 120ms ease;
+}
+
+a:hover {
+  border-bottom-color: var(--fg);
+}
+
+code {
+  font-family: var(--mono);
+  font-size: 0.86em;
+  background: var(--code-bg);
+  border: 1px solid var(--code-border);
+  border-radius: 4px;
+  padding: 0.1em 0.35em;
+}
+
+pre {
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.6;
+  background: var(--code-bg);
+  border: 1px solid var(--code-border);
+  border-radius: 8px;
+  padding: 0.9rem 1.1rem;
+  overflow-x: auto;
+}
+
+pre code {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: inherit;
+}
+
+/* ---- top bar ---- */
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  padding-top: env(safe-area-inset-top);
+  /* Opaque on purpose: a translucent/backdrop-filtered layer at the top edge
+     stops iOS Safari from re-tinting the status-bar area on a live
+     light/dark switch (verified in the simulator). */
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+
+.topbar-inner {
+  max-width: 1060px;
+  margin: 0 auto;
+  padding: 0.75rem max(1.5rem, env(safe-area-inset-right)) 0.75rem
+    max(1.5rem, env(safe-area-inset-left));
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.wordmark {
+  font-family: var(--mono);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--fg);
+  letter-spacing: 0.02em;
+  border-bottom: none;
+}
+
+.wordmark:hover {
+  border-bottom-color: transparent;
+}
+
+.topbar-links {
+  display: flex;
+  gap: 1.25rem;
+  font-size: 13.5px;
+}
+
+.topbar-links a {
+  color: var(--muted);
+  border-bottom: none;
+}
+
+.topbar-links a:hover {
+  color: var(--fg);
+  border-bottom-color: transparent;
+}
+
+/* ---- layout ---- */
+
+.shell {
+  max-width: 1060px;
+  margin: 0 auto;
+  padding: 0 max(1.5rem, env(safe-area-inset-right))
+    calc(6rem + env(safe-area-inset-bottom)) max(1.5rem, env(safe-area-inset-left));
+  display: grid;
+  grid-template-columns: 170px minmax(0, 680px);
+  gap: 4rem;
+  justify-content: center;
+}
+
+.toc {
+  position: sticky;
+  top: calc(5.5rem + env(safe-area-inset-top));
+  align-self: start;
+  padding-top: 4.25rem;
+  font-size: 13px;
+}
+
+.toc-label {
+  font-family: var(--mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--faint);
+  margin-bottom: 0.75rem;
+}
+
+.toc ul {
+  list-style: none;
+}
+
+.toc li {
+  margin: 0.35rem 0;
+}
+
+.toc a {
+  color: var(--muted);
+  border-bottom: none;
+}
+
+.toc a:hover {
+  color: var(--fg);
+  border-bottom-color: transparent;
+}
+
+@media (max-width: 900px) {
+  .shell {
+    grid-template-columns: minmax(0, 680px);
+  }
+  .toc {
+    display: none;
+  }
+}
+
+/* ---- hero ---- */
+
+.hero {
+  padding: 4.5rem 0 3.25rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.hero h1 {
+  font-size: 2.1rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.expansion {
+  margin-top: 0.5rem;
+  font-family: var(--mono);
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+.expansion b {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.hero .lede {
+  margin-top: 1.4rem;
+  color: var(--fg);
+}
+
+.install-hero {
+  margin-top: 2rem;
+}
+
+.install-caption {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--faint);
+  margin-bottom: 0.5rem;
+}
+
+.install-block {
+  position: relative;
+}
+
+.install-block pre {
+  font-size: 13.5px;
+  padding: 1.05rem 3.5rem 1.05rem 1.2rem;
+}
+
+.copy-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  right: 0.65rem;
+  color: var(--muted);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 0.3rem;
+  cursor: pointer;
+  transition: color 120ms ease, border-color 120ms ease;
+}
+
+.copy-btn svg {
+  display: block;
+}
+
+.copy-btn:hover {
+  color: var(--fg);
+  border-color: var(--faint);
+}
+
+.copy-btn.copied {
+  color: var(--accent);
+  border-color: var(--accent-soft);
+}
+
+.two-pieces {
+  margin-top: 2rem;
+  color: var(--muted);
+}
+
+.two-pieces b {
+  color: var(--fg);
+  font-weight: 600;
+}
+
+/* ---- sections ---- */
+
+section {
+  padding-top: 3.25rem;
+}
+
+section h2 {
+  font-size: 1.15rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  margin-bottom: 1rem;
+}
+
+section h2 a {
+  color: inherit;
+  border-bottom: none;
+}
+
+section h2 a:hover {
+  border-bottom-color: transparent;
+}
+
+section h2 a::before {
+  content: "#";
+  color: var(--faint);
+  font-weight: 400;
+  margin-right: 0.5rem;
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+
+section h2:hover a::before {
+  opacity: 1;
+}
+
+section p {
+  margin-bottom: 1rem;
+}
+
+section p:last-child {
+  margin-bottom: 0;
+}
+
+section pre {
+  margin: 1.25rem 0;
+}
+
+section ul {
+  list-style: none;
+  margin: 1.25rem 0;
+}
+
+section ul li {
+  position: relative;
+  padding-left: 1.4rem;
+  margin-bottom: 0.85rem;
+}
+
+section ul li::before {
+  content: "";
+  position: absolute;
+  left: 0.15rem;
+  top: 0.72em;
+  width: 0.45rem;
+  height: 1px;
+  background: var(--faint);
+}
+
+/* ---- footer ---- */
+
+.footer {
+  border-top: 1px solid var(--border);
+  margin-top: 4.5rem;
+  padding-top: 1.5rem;
+  font-size: 13px;
+  color: var(--faint);
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.footer a {
+  color: var(--muted);
+}
