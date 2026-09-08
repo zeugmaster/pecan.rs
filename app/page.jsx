@@ -4,11 +4,14 @@ const INSTALL_CMD =
   "curl -fsSL https://raw.githubusercontent.com/zeugmaster/pecan/main/install.sh | bash";
 
 const REPO = "https://github.com/zeugmaster/pecan";
+const UPDATE_CMD = `curl -fsSL https://raw.githubusercontent.com/zeugmaster/pecan/main/install.sh \\
+  | MINTCTL_DIR="$HOME/pecan" bash -s -- update --with-mint`;
 
 const SECTIONS = [
   ["install", "Install"],
   ["first-steps", "First steps"],
   ["day-to-day", "Day to day"],
+  ["updates", "Updates"],
   ["good-to-know", "Good to know"],
   ["development", "Development"],
 ];
@@ -79,6 +82,22 @@ export default function Page() {
             <h2>
               <a href="#install">Install</a>
             </h2>
+            <p>
+              Run the installer as your normal user with access to Docker,
+              including rootless Docker. It installs into <code>~/pecan</code>
+              {" "}and links <code>~/.local/bin/mintctl</code>. Root installs on
+              Linux use <code>/opt/pecan</code> and{" "}
+              <code>/usr/local/bin/mintctl</code>. Choose another location with
+              {" "}<code>--dir</code>.
+            </p>
+            <p>
+              Make sure <code>docker info</code> works and Docker Compose v2
+              supports <code>up --wait --wait-timeout</code>. If needed, add the
+              user CLI directory to your shell&rsquo;s <code>PATH</code>:
+            </p>
+            <pre>
+              <code>{`export PATH="$HOME/.local/bin:$PATH"`}</code>
+            </pre>
             <p>The guided installer asks what this server should run:</p>
             <ul>
               <li>
@@ -107,6 +126,22 @@ export default function Page() {
               <code>{`mintctl install --yes --with-mint --unit ora \\
   --console-domain console.example.org --mint-domain mint.example.org`}</code>
             </pre>
+            <p>
+              Rootless Docker may need host configuration to publish ports
+              80/443. You can use <code>--behind-proxy</code> with an existing
+              reverse proxy, or <code>--plain-http</code> on a trusted LAN.
+              {" "}<code>--install-docker</code> installs system Docker and
+              requires root; set up rootless Docker separately. See the{" "}
+              <a href={`${REPO}/blob/main/docs/operations.md#installing-and-operating-without-root`}>
+                non-root setup guide
+              </a>.
+            </p>
+            <p>
+              If setup fails after configuration was saved, run{" "}
+              <code>~/pecan/mintctl start</code> (or the CLI in your chosen
+              directory) to retry. Your generated password and mint seed stay
+              in place; rerunning the installer refuses to replace them.
+            </p>
           </section>
 
           <section id="first-steps">
@@ -140,6 +175,70 @@ export default function Page() {
                 <code>docs/operations.md</code>
               </a>
               .
+            </p>
+          </section>
+
+          <section id="updates">
+            <h2>
+              <a href="#updates">Updates</a>
+            </h2>
+            <p>
+              <a href={`${REPO}/releases/tag/v0.3.1`}>Pecan v0.3.1</a> adds
+              staged updates with automatic backups. Choose whether to update
+              the console and processor, the bundled mint, or both:
+            </p>
+            <pre>
+              <code>{`mintctl update --check               # preview a console update
+mintctl update                       # console + processor; keep the mint pin
+mintctl update --with-mint           # also use the release-tested mint
+mintctl update --mint-version <tag>  # mint only; keep the console version`}</code>
+            </pre>
+            <p>
+              Add <code>--version v0.3.1</code> to choose a Pecan release or{" "}
+              <code>--yes</code> for unattended updates. You can preview both
+              components with <code>mintctl update --with-mint --check</code>.
+              The default preserves the mint version;{" "}
+              <code>--with-mint</code> uses the mint version tested with the
+              selected Pecan release. External mints use their own update tools.
+            </p>
+            <p>
+              The CLI shows the version changes and asks for confirmation. It
+              downloads and validates the target deployment before changing
+              live files, then briefly pauses running services for a consistent
+              backup. It recreates the selected services and waits for their
+              health checks to pass. A console-only update pauses the mint for
+              the backup but preserves its container and version.
+            </p>
+            <p>
+              Backups and previous deployment files are saved privately under
+              {" "}<code>&lt;install-dir&gt;/updates/before-*/</code>. With a bundled
+              mint, the archive includes its database and seed. Store off-server
+              copies encrypted. If startup fails, check <code>mintctl logs</code>
+              {" "}and retry <code>mintctl start</code>; <code>RECOVERY.txt</code>
+              {" "}in the backup directory explains how to restore the snapshot.
+              Pecan never automatically downgrades a mint database. Restoring
+              a snapshot discards activity since the backup.
+            </p>
+            <p>
+              If your existing CLI predates these options, run the bootstrap
+              as the installation&rsquo;s owner. Adjust <code>MINTCTL_DIR</code>
+              {" "}to the existing directory; root installations normally use
+              {" "}<code>/opt/pecan</code>:
+            </p>
+            <div className="install-block">
+              <pre>
+                <code>{UPDATE_CMD}</code>
+              </pre>
+              <CopyButton text={UPDATE_CMD} />
+            </div>
+            <p>
+              Pre-0.2 installations with a managed mint need the migration in
+              the{" "}
+              <a href={`${REPO}/blob/main/docs/operations.md#updates-and-recovery`}>
+                operations guide
+              </a>{" "}
+              before updating. After changing a mint/processor pairing, check
+              the console&rsquo;s Mint tab to confirm the attachment.
             </p>
           </section>
 
